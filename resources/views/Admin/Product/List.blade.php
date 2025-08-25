@@ -54,7 +54,7 @@
                                     @endif
                                 </td>
                                 <td>{{ $item->Category->name ?? '' }}</td>
-                                <td>
+                                <!-- <td>
                                     @foreach ($item->productDetail as $detail)
                                     <div>
                                         <strong>Màu:</strong> {{ $detail->Color->name ?? '' }}<br>
@@ -64,6 +64,30 @@
                                         <hr>
                                     </div>
                                     @endforeach
+                                </td> -->
+                                <td>
+                                    @php $detailCount = $item->productDetail->count(); @endphp
+
+                                    <div id="variant-container-{{ $item->id }}">
+                                        @foreach ($item->productDetail as $index => $detail)
+                                        <div class="variant-item"
+                                            style="{{ $index > 0 ? 'display: none;' : '' }}">
+                                            <strong>Màu:</strong> {{ $detail->Color->name ?? '' }}<br>
+                                            <strong>RAM:</strong> {{ $detail->Ram->name ?? '' }}<br>
+                                            <strong>Dung lượng:</strong> {{ $detail->Storage->name ?? '' }}<br>
+                                            <strong>Số lượng:</strong> {{ $detail->quantity ?? '' }}<br>
+                                            <hr>
+                                        </div>
+                                        @endforeach
+                                    </div>
+
+                                    @if($detailCount > 1)
+                                    <button class="btn btn-sm btn-primary toggle-btn mt-2"
+                                        data-id="{{ $item->id }}"
+                                        onclick="toggleVariants({{ $item->id }})">
+                                        Xem tất cả
+                                    </button>
+                                    @endif
                                 </td>
                                 <td>
                                     {!! $item->status == '1'
@@ -112,5 +136,24 @@
         let errorAlert = document.getElementById('error-alert');
         if (errorAlert) errorAlert.style.display = 'none';
     }, 5000);
+
+    function toggleVariants(id) {
+        const container = document.querySelector(`#variant-container-${id}`);
+        const button = document.querySelector(`button[data-id="${id}"]`);
+        const variants = container.querySelectorAll('.variant-item');
+        const isCollapsed = variants[1]?.style.display === 'none';
+
+        if (isCollapsed) {
+            // Hiện tất cả
+            variants.forEach(v => v.style.display = 'block');
+            button.textContent = 'Thu gọn';
+        } else {
+            // Ẩn bớt, chỉ để lại 1 biến thể đầu tiên
+            variants.forEach((v, i) => {
+                v.style.display = i === 0 ? 'block' : 'none';
+            });
+            button.textContent = 'Xem tất cả';
+        }
+    }
 </script>
 @endsection
